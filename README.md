@@ -30,7 +30,7 @@ flowchart LR
 |---|---|---|
 | 수집(탐지용) | YouTube 검색(Data API, 매일), TikTok 해시태그(Apify, 매주), OY 랭킹·리뷰(Playwright), Sephora 리뷰(Bazaarvoice) | `tools/collect/` |
 | 품질 검사 | 플랫폼별 최소 건수, 빈 본문 비율. 기준 미달이면 LLM 단계를 돌리지 않음(TikTok은 경고만) | `tools/quality/data_quality.py` |
-| 탐지 | 키워드별 게시물 비중의 z-score(순간 급등)와 engagement 비중 모멘텀(지속 상승) | `tools/analyze/stats_tool.py`, `momentum_tool.py` |
+| 탐지 | 키워드별 게시물 비중의 z-score(순간 급등)와 게시물 비중 모멘텀(지속 상승) | `tools/analyze/stats_tool.py`, `momentum_tool.py` |
 | 트렌드 심층 수집 | 선정된 키워드로 YouTube·TikTok을 한 번 더 검색해 해석용 캡션을 보강. 탐지에는 쓰지 않음 | `tools/collect/deep_collect.py` |
 | 인사이트 | Claude Sonnet이 캡션 샘플을 읽고 소비자 니즈와 관련 제품을 뽑음 | `tools/analyze/llm_insight_tool.py` |
 | 의사결정 | 대화 점유(캡션 전체의 브랜드 언급을 코드로 집계해 우세·각축·공백), 제품 전략 4분면, 방한 추천 점수 | `agents/decision_agent.py`, `tools/analyze/brand_count.py` |

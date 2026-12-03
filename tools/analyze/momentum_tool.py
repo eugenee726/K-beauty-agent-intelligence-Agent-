@@ -9,7 +9,7 @@ momentum_tool.py
 
 분석 로직:
   A) 첫 등장 플랫폼 기록 (fact_trend_first_seen, lead 판단용)
-  B) 모멘텀 스코어 = 현재 주 / 3주 전 engagement (최근 3주 성장 배수)
+  B) 모멘텀 스코어 = 현재 주 / 3주 전 게시물 비중 (최근 3주 성장 배수)
   C) weeks_rising = 최근 3주 연속 상승 단계 수 (추세 지속성, 빈 주를 건너뛴 단계는 세지 않음)
   D) 교차 플랫폼 동시 상승 = 강한 기회 신호
 
@@ -88,7 +88,7 @@ class MomentumTool:
         현재 주(current_week)를 포함한, 데이터가 존재하는 최근 3개 주차를 기준으로
         키워드별 상승 추세를 계산한다.
 
-        momentum_score = 현재 주 engagement / 3주 전 engagement (최근 3주 성장 배수)
+        momentum_score = 현재 주 게시물 비중 / 3주 전 게시물 비중 (최근 3주 성장 배수)
         weeks_rising   = 최근 3주 연속 상승 단계 수 (0~2, 2면 계속 상승)
 
         반환 컬럼: week, keyword, lead_platform, momentum_score, weeks_rising,
@@ -101,7 +101,7 @@ class MomentumTool:
             # 현재 주 이하 모든 주차의 키워드별 플랫폼 합산 engagement
             sns_all = pd.read_sql("""
                 SELECT week, keyword,
-                       SUM(engagement_score) AS engagement,
+                       SUM(post_count) AS posts,
                        COUNT(DISTINCT platform_id) AS n_platforms
                 FROM fact_sns_signals
                 WHERE week <= ?
@@ -124,9 +124,11 @@ class MomentumTool:
         sns_all = sns_all[~sns_all["week"].isin(sns_failed_weeks(self.db_path) - {week})]
 
         # 수집량 변화(검색어 추가·일간 수집·해시태그 수량 조정)에 흔들리지 않도록
-        # engagement 를 그 주 전체 키워드 engagement 대비 비중으로 바꿔 추세를 본다.
-        week_total = sns_all.groupby("week")["engagement"].transform("sum")
-        sns_all["engagement"] = sns_all["engagement"] / week_total.where(week_total > 0, 1)
+        # 게시물 수를 그 주 전체 키워드 게시물 수 대비 비중으로 바꿔 추세를 본다 (stats_tool z 와 같은 기준).
+        # engagement(조회·좋아요) 비중은 쓰지 않는다: 플랫폼마다 게시물당 조회 규모가 달라서,
+        # 플랫폼 구성이 바뀌면(W47 TikTok 72% → W49 YouTube 65%) 관심이 늘지 않은 키워드도 비중이 오른다.
+        week_total = sns_all.groupby("week")["posts"].transform("sum")
+        sns_all["share"] = sns_all["posts"] / week_total.where(week_total > 0, 1)
 
         # 키워드별 최상위 플랫폼 / 활성 플랫폼
         lead_map: dict[str, str] = {}
@@ -144,7 +146,7 @@ class MomentumTool:
 
             # 데이터가 있는 최근 3개 주차 (현재 주 포함)
             recent = grp.tail(3)
-            eng = recent["engagement"].tolist()
+            eng = recent["share"].tolist()
 
             window_start = float(eng[0])
             current_eng  = float(eng[-1])

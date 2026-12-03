@@ -365,7 +365,7 @@ class HTMLReportTool:
           <div style="font-size:0.8rem;color:#555;line-height:1.9">
             <div><strong>Engagement</strong> : TikTok 조회×0.3 + 좋아요×1.0 + 댓글×2.0 · YouTube 조회×0.2 + 좋아요×1.5 + 댓글×3.0</div>
             <div><strong>Z-score</strong> : (이번 주 engagement − 과거 주차 평균) ÷ 표준편차. 과거 데이터가 3개 주차 이상일 때 계산</div>
-            <div><strong>모멘텀</strong> : 이번 주 ÷ 데이터가 있는 3번째 전 주차 engagement</div>
+            <div><strong>모멘텀</strong> : 이번 주 ÷ 데이터가 있는 3번째 전 주차 게시물 비중</div>
           </div>
           <div style="font-size:0.8rem;color:#555;line-height:1.9;margin-top:0.8rem;border-top:1px solid #eee;padding-top:0.7rem">
             <strong>트렌드 키워드 선정</strong>
