@@ -1,7 +1,7 @@
 # 💄 K-beauty Trend Radar
 > 미국 SNS(TikTok·YouTube)와 리테일(Olive Young Global·Sephora) 데이터를 매주 수집·교차 분석하여 **지금 뜨는 K-뷰티 니즈와 브랜드 대화 점유율을 자동 판정하는 Airflow 분석 파이프라인**입니다.
 
-🌐 **[라이브 인터랙티브 대시보드 바로가기](https://eugenee726.github.io/K-beauty-agent-intelligence-Agent-/)** *(URL 파라미터 `?w=2026-W47#trends` 형태로 주차·화면 바로 이동 가능)*
+🌐 **[라이브 인터랙티브 대시보드 바로가기 (2026-W49 기준)](https://eugenee726.github.io/K-beauty-agent-intelligence-Agent-/?w=2026-W49#overview)** *(URL 파라미터 `?w=2026-W49#trends` 형태로 주차·화면 바로 이동 가능)*
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![Airflow](https://img.shields.io/badge/Apache_Airflow-AWS_Lightsail-017CEE?logo=apacheairflow&logoColor=white)
@@ -18,10 +18,19 @@
   * **이중 검증으로 오류 34건 적발:** 1차 규칙 검사(통과율 67%, 96/143)와 2차 교차 모델 검증(Claude Opus, 통과율 58%, 73/125)을 도입해 LLM의 미언급 브랜드 카운팅 등 오류 34건을 검출하고 브랜드 집계를 코드로 이관했습니다.
   * **주간 자동화 운영:** AWS Lightsail 위 Docker 기반 Apache Airflow로 매주 목요일 18:30(KST) 정기 수집부터 정적 대시보드 배포까지 자동 실행합니다.
 
+### 📊 라이브 대시보드 미리보기
+[![K-beauty Trend Radar 대시보드](여기에_캡처_이미지_주소를_붙여넣으세요)](https://eugenee726.github.io/K-beauty-agent-intelligence-Agent-/?w=2026-W49#overview)
+*(이미지를 클릭하면 최신 2026-W49 인터랙티브 대시보드로 이동합니다)*
+
 ---
 
 ## ⚙️ 2. 파이프라인 아키텍처
 
 ```mermaid
 flowchart LR
-    A[다중 채널 수집<br/>TikTok·YT·OY·Sephora] --> B
+    A[다중 채널 수집<br/>TikTok·YT·OY·Sephora] --> B[데이터 품질 검사<br/>최소 건수·빈 본문 필터]
+    B --> C[통계 탐지<br/>Z-Score & 모멘텀]
+    C --> D[심층 캡션 수집 &<br/>LLM 니즈 추출]
+    D --> E[결정론적 의사결정<br/>점유율·4분면·방한점수]
+    E --> F[이중 검증<br/>규칙 + Opus 교차판정]
+    F --> G[HTML 리포트 &<br/>정적 대시보드 배포]
