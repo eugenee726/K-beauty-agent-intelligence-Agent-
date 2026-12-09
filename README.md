@@ -19,8 +19,7 @@
   * **주간 자동화 운영:** AWS Lightsail 위 Docker 기반 Apache Airflow로 매주 목요일 18:30(KST) 정기 수집부터 정적 대시보드 배포까지 자동 실행합니다.
 
 ### 📊 라이브 대시보드 미리보기
-[![K-beauty Trend Radar 대시보드](https://github.com/user-attachments/assets/f588185e-a81d-4a1c-82df-2b7136161990)](https://eugenee726.github.io/K-beauty-agent-intelligence-Agent-/?w=2026-W49#overview)
-*(👆 이미지를 클릭하면 최신 2026-W49 인터랙티브 대시보드로 바로 이동합니다)*
+[![K-beauty Trend Radar 대시보드](docs/images/dashboard_overview.png)](https://eugenee726.github.io/K-beauty-agent-intelligence-Agent-/?w=2026-W49#overview)
 
 ---
 
