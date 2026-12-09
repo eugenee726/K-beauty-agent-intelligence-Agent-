@@ -18,17 +18,10 @@
   * **이중 검증으로 오류 34건 적발:** 1차 규칙 검사(통과율 67%, 96/143)와 2차 교차 모델 검증(Claude Opus, 통과율 58%, 73/125)을 도입해 LLM의 미언급 브랜드 카운팅 등 오류 34건을 검출하고 브랜드 집계를 코드로 이관했습니다.
   * **주간 자동화 운영:** AWS Lightsail 위 Docker 기반 Apache Airflow로 매주 목요일 18:30(KST) 정기 수집부터 정적 대시보드 배포까지 자동 실행합니다.
 
-[![대시보드 개요 화면](https://private-user-images.githubusercontent.com/173678186/735426725-f588185e-a81d-4a1c-82df-2b7136161990.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3OTY4MTg0OTcsIm5iZiI6MTc5NjgxODE5NywicGF0aCI6Ii8xNzM2NzgxODYvNzM1NDI2NzI1LWY1ODgxODVlLWE4MWQtNGExYy04MmRmLTJiNzEzNjE2MTk5MC5wbmc_WC1BbXotQWxnb3JpdGhtPUFXUzQtSE1BQy1TSEEyNTYmWC1BbXotQ3JlZGVudGlhbD1BS0lBVkNPRFlMU0E1M1BRSzRaQSUyRjIwMjYxMjA5JTJGdXMtZWFzdC0xJTJGczMlMkZhd3M0X3JlcXVlc3QmWC1BbXotRGF0ZT0yMDI2MTIwOVQxMjA5NTdaJlgtQW16LUV4cGlyZXM9MzAwJlgtQW16LVNpZ25hdHVyZT03MjlhNzdjNWZmMmZhMTM5MDY1MzE3NDU2MGVhMjMyN2FhMzU4ZDRmNzBkNjFmMGQzYjk2ZDhhZjE0YWEwNWU0JlgtQW16LVNpZ25lZEhlYWRlcnM9aG9zdCZyZXNwb25zZS1jb250ZW50LXR5cGU9aW1hZ2UlMkZwbmcifQ.Oys4q2zETwfGWESAhcdm6cAxx0QLVd07TxH1r-BK5_I)](https://eugenee726.github.io/K-beauty-agent-intelligence-Agent-/)
-
 ---
 
 ## ⚙️ 2. 파이프라인 아키텍처
 
 ```mermaid
 flowchart LR
-    A[다중 채널 수집<br/>TikTok·YT·OY·Sephora] --> B[데이터 품질 검사<br/>최소 건수·빈 본문 필터]
-    B --> C[통계 탐지<br/>Z-Score & 모멘텀]
-    C --> D[심층 캡션 수집 &<br/>LLM 니즈 추출]
-    D --> E[결정론적 의사결정<br/>점유율·4분면·방한점수]
-    E --> F[이중 검증<br/>규칙 + Opus 교차판정]
-    F --> G[HTML 리포트 &<br/>정적 대시보드 배포]
+    A[다중 채널 수집<br/>TikTok·YT·OY·Sephora] --> B
