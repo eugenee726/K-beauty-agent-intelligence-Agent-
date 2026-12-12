@@ -31,6 +31,10 @@ logger = logging.getLogger(__name__)
 SUSTAINED_WEEKS_RISING = 2
 SUSTAINED_MOMENTUM     = 1.5
 
+# 모멘텀 비교 기준 주의 게시물 하한 — 새 기준이 아니라 후보 하한(StatsTool.MIN_POST_COUNT)을 그대로 쓴다
+from tools.analyze.stats_tool import StatsTool
+MIN_POST_COUNT = StatsTool.MIN_POST_COUNT
+
 
 def is_sustained(weeks_rising, momentum_score):
     """스칼라와 pandas Series 모두 받는다 (그래서 and 대신 &)."""
@@ -150,7 +154,13 @@ class MomentumTool:
 
             window_start = float(eng[0])
             current_eng  = float(eng[-1])
-            momentum = round(current_eng / window_start, 2) if window_start > 0 else 0.0
+            # 비교 기준 주 게시물이 하한(이번 주 후보 하한과 같은 MIN_POST_COUNT) 미만이면 배수를 내지 않는다:
+            # 1건 → 14건처럼 수집이 적던 주의 1~4건이 기준이 되면 배수가 크게 부풀어
+            # 평소보다 덜 언급된 키워드(W50 bakuchiol z -0.48, 1→13→14건, 6.49배)도 지속 상승이 됐다.
+            # 기준 주가 0건일 때처럼 0.0 으로 둔다. (2026-W50부터 적용, W21·W27 은 이전 기준 결과 유지)
+            start_posts = int(recent["posts"].iloc[0])
+            momentum = (round(current_eng / window_start, 2)
+                        if window_start > 0 and start_posts >= MIN_POST_COUNT else 0.0)
 
             # 연속 상승 단계 수 (상승 끊기면 리셋)
             # 바로 다음 ISO 주차로 이어진 단계만 센다. 수집이 빈 주를 건너뛰면(W41→W45) 연속이 아니다.

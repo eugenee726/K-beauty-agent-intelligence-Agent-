@@ -77,6 +77,27 @@ class MomentumShareTest(unittest.TestCase):
         self.assertAlmostEqual(m["momentum_score"], 1.0)
         self.assertFalse(bool(is_sustained(m["weeks_rising"], m["momentum_score"])))
 
+    def test_tiny_window_start_is_not_sustained(self):
+        """비교 기준 주가 하한(5건) 미만 → 배수를 내지 않음 (W50 bakuchiol 1→13→14건 사례)."""
+        rows = []
+        for i, w in enumerate(WEEKS):
+            rows += [(w, "youtube", "bakuchiol", [1, 13, 14][i], 500),
+                     (w, "youtube", "other", [3000, 8000, 8000][i], 500)]
+        m = self._momentum(rows).loc["bakuchiol"]
+        self.assertEqual(m["weeks_rising"], 2)              # 비중은 계속 올랐지만
+        self.assertEqual(m["momentum_score"], 0.0)          # 기준 주 1건이라 배수 없음
+        self.assertFalse(bool(is_sustained(m["weeks_rising"], m["momentum_score"])))
+
+    def test_window_start_at_floor_keeps_momentum(self):
+        """기준 주가 정확히 하한(5건)이면 배수를 그대로 계산 → 지속 상승."""
+        rows = []
+        for i, w in enumerate(WEEKS):
+            rows += [(w, "youtube", "wrinkle", [5, 10, 20][i], 500),
+                     (w, "youtube", "other", 1000, 500)]
+        m = self._momentum(rows).loc["wrinkle"]
+        self.assertGreaterEqual(m["momentum_score"], 1.5)
+        self.assertTrue(bool(is_sustained(m["weeks_rising"], m["momentum_score"])))
+
 
 if __name__ == "__main__":
     unittest.main()
