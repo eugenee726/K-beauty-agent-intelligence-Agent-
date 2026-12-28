@@ -30,6 +30,10 @@ logger = logging.getLogger(__name__)
 STATIC_DIR = Path(__file__).resolve().parent.parent.parent / "dashboard"
 STATIC_FILES = ("index.html", "app.js", "style.css")
 
+# 이 주차까지는 대시보드에 보이지 않는다 (수집이 띄엄띄엄하던 초기 구간).
+# 화면에서만 숨긴다: DB 에는 그대로 있고 z-score 기준선 계산에도 계속 쓰인다.
+HIDDEN_THROUGH = "2026-W41"
+
 
 def _json(v, default):
     try:
@@ -87,16 +91,19 @@ class DashboardBuilder:
     # ── 전체 주차 공통 ──
     def _weeks(self, conn) -> list[str]:
         return [r[0] for r in conn.execute(
-            "SELECT DISTINCT week FROM fact_trend_insights ORDER BY week")]
+            "SELECT DISTINCT week FROM fact_trend_insights WHERE week > ? ORDER BY week", (HIDDEN_THROUGH,))]
 
-    def _timeline(self, conn) -> list[dict]:
-        """수집이 있었던 모든 주차의 게시물·engagement 합계 (개요 추이 차트용)."""
+    def _timeline(self, conn, latest: str | None) -> list[dict]:
+        """
+        수집이 있었던 주차의 게시물·engagement 합계 (개요 추이 차트용).
+        latest(분석이 끝난 최신 주차) 뒤는 뺀다: 일간 수집만 쌓인 주는 engagement 가 0 이라 급락처럼 보인다.
+        """
         # 게시물 수 = 사전 용어가 있는 게시물 (탐지 분모와 같은 기준)
         posts = {w: sum(d.values()) for w, d in self._dict_counts.items()}
         eng = dict(conn.execute("""SELECT week, SUM(engagement_score) FROM fact_sns_signals
                                    WHERE platform_id IN ('tiktok','youtube') GROUP BY week""").fetchall())
         return [{"week": w, "posts": posts.get(w, 0), "eng": round(eng.get(w) or 0)}
-                for w in sorted(set(posts) | set(eng))]
+                for w in sorted(set(posts) | set(eng)) if HIDDEN_THROUGH < w <= (latest or "")]
 
     # ── 주차 하나 ──
     def _week(self, conn, week: str, known: dict, names: dict, company: dict) -> dict:
@@ -315,7 +322,8 @@ class DashboardBuilder:
             data = {
                 "generated": datetime.now().strftime("%Y-%m-%d %H:%M"),
                 "weeks": [self._week(conn, w, known, names, company) for w in weeks],
-                "timeline": self._timeline(conn),
+                "timeline": self._timeline(conn, weeks[-1] if weeks else None),
+                "hidden_through": HIDDEN_THROUGH,
                 "brand_names": names,
                 "brand_company": {k: v for k, v in company.items() if v},
                 "meta": {"opp": OPP_META, "quad": QUAD_META, "shape": SHAPE_META, "added_terms": approved_terms(self.db_path), "action_rules": ACTION_RULES,

@@ -8,7 +8,7 @@
 # 검사 (하나라도 걸리면 중단, docs/ 변경 없음):
 #   - data.js 형식(window.DASH = {...};)과 JSON 파싱
 #   - 서버 생성 시각이 현재 공개본보다 새로운지 (주간 실행 전·실행 중이면 같음 → 중단)
-#   - 주차 수가 줄지 않았는지, 최신 주차가 뒤로 가지 않았는지
+#   - 공개 중인 주차가 사라지지 않았는지 (hidden_through 까지 숨기기로 한 주차는 예외), 최신 주차가 뒤로 가지 않았는지
 set -euo pipefail
 
 HOST="${KBEAUTY_HOST:-kbeauty}"
@@ -59,8 +59,13 @@ print(f"  서버본: 생성 {new['generated']} · 주차 {len(nw)}개 · 최신 
 
 if new["generated"] <= old["generated"]:
     sys.exit("중단: 서버본이 공개본보다 새롭지 않습니다 (주간 실행 전이거나 아직 진행 중).")
-if len(nw) < len(ow):
-    sys.exit(f"중단: 주차 수가 줄었습니다 ({len(ow)} → {len(nw)}).")
+hidden = new.get("hidden_through") or ""
+lost = [w for w in ow if w not in nw and w > hidden]
+if not nw or lost:
+    sys.exit(f"중단: 공개 중인 주차가 서버본에 없습니다 ({', '.join(lost) or '전체'}).")
+gone = [w for w in ow if w not in nw]
+if gone:
+    print(f"  숨기는 주차({hidden} 까지): {', '.join(gone)}")
 if nw[-1] < ow[-1]:
     sys.exit(f"중단: 최신 주차가 뒤로 갔습니다 ({ow[-1]} → {nw[-1]}).")
 
