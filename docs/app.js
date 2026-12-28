@@ -709,6 +709,7 @@
              <div class="axis"><span>↑ z-score (게시물 비중)</span><span>모멘텀 (3개 데이터 주차 전 대비) →</span></div></div>
            <div class="rulelist">
              <div><span class="rk">순간 급등</span><span>게시물 비중 z ≥ <b>${RULES.SURGE_Z.v}</b> (과거 3개 데이터 주차 이상일 때)</span></div>
+             ${D.hidden_through ? `<div><span class="rk">기준선 기간</span><span>품질 검사를 통과한 과거 주차 전체. 대시보드에 표시하지 않는 ${esc(D.hidden_through)}까지의 수집분(2026년 5월~)도 포함</span></div>` : ''}
              <div><span class="rk">지속 상승</span><span>끊김 없는 3주(ISO 주차, 빈 주 없음) 연속 상승 + 모멘텀 ≥ <b>${RULES.SUSTAIN_MOMENTUM.v}배</b>. 비교 기준 주 게시물이 5건 미만이면 배수를 내지 않음(—, W50부터 적용 · W49 이전 목록은 이전 기준 유지)</span></div>
              <div><span class="rk">제외</span><span>광의어(skincare 등) · 브랜드명 · 게시물 5건 미만</span></div>
              <div><span class="rk">engagement</span><span>TikTok 조회×0.3 + 좋아요×1 + 댓글×2 · YouTube 조회×0.2 + 좋아요×1.5 + 댓글×3</span></div>
