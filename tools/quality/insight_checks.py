@@ -93,6 +93,24 @@ def _brand_key(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", (name or "").lower())
 
 
+def _brand_mentioned(name: str, caption_norm: str) -> bool:
+    """
+    캡션(정규화된 문자열)에 브랜드명이 있는가. 그대로 있거나, 띄어쓰기·밑줄·점 차이만 있으면 인정한다
+    ('olive_young' ~ 'Oliveyoung', 'dr_althea' ~ 'Dr.Althea'). 뒤쪽은 단어 경계를 지켜 짧은 이름의 오탐을 막는다.
+    """
+    n = _norm(name)
+    if not n:
+        return False
+    if n in caption_norm:
+        return True
+    tokens = re.findall(r"[a-z0-9]+", n)
+    # 이름에 영문·숫자가 아닌 글자(한글, é 등)가 있으면 일부만으로 맞추지 않는다
+    if not tokens or re.search(r"[^\W_a-z0-9]", n):
+        return False
+    pattern = r"(?<![a-z0-9])" + r"[\s_.&-]*".join(tokens) + r"(?![a-z0-9])"
+    return re.search(pattern, caption_norm) is not None
+
+
 def _hangul_ratio(text: str) -> float:
     letters = [ch for ch in (text or "") if ch.isalpha()]
     if not letters:
@@ -150,8 +168,7 @@ def check_week(db_path: str, week: str) -> WeekReport:
             except ValueError:
                 mentions = {}
             for brand, claimed in mentions.items():
-                name = _norm(brand)
-                actual = sum(1 for c in caps_norm if name and name in c)
+                actual = sum(1 for c in caps_norm if _brand_mentioned(brand, c))
                 try:
                     claimed_n = int(claimed)
                 except (TypeError, ValueError):

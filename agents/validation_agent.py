@@ -29,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_VALIDATOR_MODEL = "claude-opus-5-5"
 CAPTION_CHARS = 400          # 캡션 1건당 프롬프트에 넣는 최대 글자 수
+PRODUCT_CHARS = 600          # 제품 성분·효능 각각의 최대 글자 수 (문장으로 저장된 경우)
 VERDICT_MAP = {"supported": "pass", "insufficient": "warn", "contradicted": "fail"}
 
 # 구조화 출력(JSON schema) — 판정 결과를 항상 파싱 가능한 형태로 받는다
@@ -81,14 +82,23 @@ def _json_list(value) -> list:
         return []
 
 
+def _product_text(value, items: int) -> str:
+    """성분·효능 표시용 문자열. Sephora 는 JSON 목록, Olive Young 은 일반 문장으로 저장돼 있어 둘 다 받는다."""
+    listed = _json_list(value)
+    if listed:
+        return ", ".join(str(v) for v in listed[:items])
+    text = " ".join(str(value or "").split())
+    return "" if text in ("[]", "{}", "null") else text[:PRODUCT_CHARS]
+
+
 def _build_prompt(keyword: str, insight: sqlite3.Row, captions: list[str],
                   products: list[sqlite3.Row], mentions: dict) -> str:
     cap_lines = "\n".join(f"[#{i + 1}] {c[:CAPTION_CHARS].replace(chr(10), ' ')}"
                           for i, c in enumerate(captions)) or "(캡션 없음)"
     prod_lines = []
     for p in products:
-        ings = ", ".join(_json_list(p["key_ingredients"])[:8])
-        bens = ", ".join(_json_list(p["key_benefits"])[:6])
+        ings = _product_text(p["key_ingredients"], 8)
+        bens = _product_text(p["key_benefits"], 6)
         prod_lines.append(
             f"- {p['product_id']} | {p['brand_id']} {p['product_name_en']} | "
             f"{p['category_main'] or '-'}/{p['category_sub'] or '-'} | 성분: {ings or '-'} | 효능: {bens or '-'}\n"

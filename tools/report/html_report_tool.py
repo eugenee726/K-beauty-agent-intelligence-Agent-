@@ -149,12 +149,12 @@ class HTMLReportTool:
                 GROUP BY week, keyword
             """, (week,)).fetchall()
 
-            # SNS 근거 인용 (direct 캡션 인용구 우선)
+            # SNS 근거 인용 (direct 만 — indirect 의 evidence 는 캡션 인용이 아니라 LLM 이 쓴 연결 이유)
             ev_rows = conn.execute("""
                 SELECT keyword, match_type, evidence
                 FROM fact_llm_insight_products
-                WHERE week=? AND evidence IS NOT NULL AND evidence != ''
-                ORDER BY CASE match_type WHEN 'direct' THEN 0 ELSE 1 END
+                WHERE week=? AND match_type='direct' AND evidence IS NOT NULL AND evidence != ''
+                ORDER BY id
             """, (week,)).fetchall()
 
         # ── 막대 차트: 광의어 제외 후 top 12 ──
@@ -164,7 +164,7 @@ class HTMLReportTool:
         youtube_scores = [next((r["engagement_score"] for r in filtered if r["keyword"]==kw and r["platform_id"]=="youtube"), 0) for kw in top_kws]
         bar_data = {"labels": top_kws, "tiktok": [round(v,0) for v in tiktok_scores], "youtube": [round(v,0) for v in youtube_scores]}
 
-        # ── SNS 근거 인용 맵 (키워드별 direct 인용 우선 최대 2건) ──
+        # ── SNS 근거 인용 맵 (키워드별 direct 인용 최대 2건) ──
         ev_map: dict = {}
         for e in ev_rows:
             kw = e["keyword"]

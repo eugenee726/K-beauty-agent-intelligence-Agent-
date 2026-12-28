@@ -149,9 +149,10 @@ class DashboardBuilder:
             if r["keyword"] not in kws_of[r["product_id"]]:
                 kws_of[r["product_id"]].append(r["keyword"])
         ev = {}
+        # direct 만 실제 캡션 인용이다. indirect 의 evidence 는 LLM 이 쓴 연결 이유라 'SNS 근거'로 보이면 안 된다.
         for r in q("""SELECT keyword, evidence FROM fact_llm_insight_products
-                      WHERE week=? AND evidence IS NOT NULL AND evidence != ''
-                      ORDER BY CASE match_type WHEN 'direct' THEN 0 ELSE 1 END"""):
+                      WHERE week=? AND match_type='direct' AND evidence IS NOT NULL AND evidence != ''
+                      ORDER BY id"""):
             lst = ev.setdefault(r["keyword"], [])
             if len(lst) < 2 and r["evidence"] not in lst:
                 lst.append(r["evidence"])
